@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { commitCloudProgress, saveCloudPatch } from '../lib/cloudProgress';
+import { commitCloudProgress, saveCloudPatch, updateCloudSessionNote } from '../lib/cloudProgress';
 import type { CloudPatch, CloudSnapshot } from '../lib/cloudProgress';
 import type { SessionEntry } from '../lib/storage';
 
 type Operation =
   | { patch: CloudPatch }
-  | { session?: SessionEntry; generation?: number };
+  | { session?: SessionEntry; generation?: number }
+  | { note: { id: string; text: string | null }; generation?: number };
 
 export function useCloudProgress(userId: string, initial?: CloudSnapshot) {
   const [snapshot, setSnapshot] = useState(initial);
@@ -46,11 +47,13 @@ export function useCloudProgress(userId: string, initial?: CloudSnapshot) {
           await saveCloudPatch(userId, operation.patch);
         } else {
           operation.generation ??= snapshotRef.current!.generation;
-          const result = await commitCloudProgress(userId, operation.generation, operation.session);
+          const result = 'note' in operation
+            ? await updateCloudSessionNote(userId, operation.generation, operation.note.id, operation.note.text)
+            : await commitCloudProgress(userId, operation.generation, operation.session);
           snapshotRef.current = result;
           if (mounted.current) {
             setSnapshot(result);
-            if (operation.session && result.generation !== operation.generation) setDiscarded(true);
+            if (result.generation !== operation.generation) setDiscarded(true);
           }
         }
         pending.current.shift();
@@ -72,7 +75,8 @@ export function useCloudProgress(userId: string, initial?: CloudSnapshot) {
 
   const patch = useCallback((value: CloudPatch) => enqueue({ patch: value }), [enqueue]);
   const record = useCallback((session: SessionEntry) => enqueue({ session }), [enqueue]);
+  const updateNote = useCallback((id: string, text: string | null) => enqueue({ note: { id, text } }), [enqueue]);
   const reset = useCallback(() => enqueue({}), [enqueue]);
   const hasPending = useCallback(() => pending.current.length > 0, []);
-  return { snapshot, saving, failed, discarded, patch, record, reset, retry: flush, hasPending };
+  return { snapshot, saving, failed, discarded, patch, record, updateNote, reset, retry: flush, hasPending };
 }

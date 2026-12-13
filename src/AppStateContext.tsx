@@ -10,6 +10,7 @@ export type DialogKind = 'reset' | 'clearIsland' | 'resetProgress' | null;
 
 export type AppActions = {
   start: () => void;
+  saveSessionNote: (note: string) => void;
   pause: () => void;
   resume: () => void;
   requestReset: () => void;
@@ -39,6 +40,7 @@ export type AppState = {
   storageUnavailable: boolean;
   biome: BiomeId;
   sessions: SessionEntry[];
+  completedSessionId: string | null;
   stats: SessionStats;
   world: WorldSettings;
   timeOfDay: TimeOfDay;

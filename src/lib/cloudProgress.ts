@@ -72,3 +72,17 @@ export async function commitCloudProgress(userId: string, generation: number, se
   if (!data) throw new Error('Progress unavailable');
   return fromSnapshot(data as SnapshotResponse);
 }
+
+/** Updates a finished session without inserting it or incrementing progress. */
+export async function updateCloudSessionNote(
+  userId: string, generation: number, sessionId: string, note: string | null,
+): Promise<CloudSnapshot> {
+  const data = await rpc('pomodoro_set_session_note', {
+    p_user: userId,
+    p_session_id: sessionId,
+    p_note: note,
+    p_generation: generation,
+  });
+  if (!data) throw new Error('Progress unavailable');
+  return fromSnapshot(data as SnapshotResponse);
+}

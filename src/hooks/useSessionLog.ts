@@ -3,26 +3,24 @@ import {
   DEFAULT_SESSIONS,
   loadSessions,
   saveSessions,
+  withSessionNote,
 } from '../lib/storage';
 import type { SessionEntry, SessionLog } from '../lib/storage';
 
 export type SessionLogApi = {
   items: SessionEntry[];
   stats: SessionLog['stats'];
-  record: (entry: Omit<SessionEntry, 'id'>) => void;
+  record: (entry: SessionEntry) => void;
+  updateNote: (id: string, note: string | null) => void;
   clear: () => void;
 };
 
 export function useSessionLog(initial?: SessionLog): SessionLogApi {
   const [log, setLog] = useState<SessionLog>(() => initial ?? loadSessions());
 
-  const record = useCallback((entry: Omit<SessionEntry, 'id'>) => {
+  const record = useCallback((entry: SessionEntry) => {
     setLog((prev) => {
-      const item: SessionEntry = {
-        ...entry,
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      };
-      const items = [item, ...prev.items].slice(0, 20);
+      const items = [entry, ...prev.items].slice(0, 20);
       const stats =
         entry.status === 'completed'
           ? {
@@ -31,6 +29,15 @@ export function useSessionLog(initial?: SessionLog): SessionLogApi {
             }
           : prev.stats;
       const next: SessionLog = { version: 1, stats, items };
+      saveSessions(next);
+      return next;
+    });
+  }, []);
+
+  const updateNote = useCallback((id: string, note: string | null) => {
+    setLog((prev) => {
+      const next = withSessionNote(prev, id, note);
+      if (next === prev) return prev;
       saveSessions(next);
       return next;
     });
@@ -46,5 +53,5 @@ export function useSessionLog(initial?: SessionLog): SessionLogApi {
     saveSessions(next);
   }, []);
 
-  return { items: log.items, stats: log.stats, record, clear };
+  return { items: log.items, stats: log.stats, record, updateNote, clear };
 }

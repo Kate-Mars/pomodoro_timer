@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { DurationControl } from './DurationControl';
 import { BiomeSwitcher } from './BiomeSwitcher';
 import { cn } from '@/lib/utils';
+import { SessionNoteForm } from './SessionNoteForm';
 
 const STATUS_TEXT = {
   idle: { title: 'Готов начать', hint: 'Выбери длительность и нажми «Старт» — остров начнёт строиться.' },
@@ -21,7 +22,7 @@ const STATUS_TEXT = {
 const TIME_ICON = { morning: Sunrise, day: Sun, sunset: Sunset, night: Moon };
 
 export function TimerPanel() {
-  const { status, remainingMs, durationMinutes, progress, percent, muted, audioAvailable, timeOfDay, weather, restored, storageUnavailable, actions } =
+  const { status, remainingMs, durationMinutes, progress, percent, muted, audioAvailable, timeOfDay, weather, restored, storageUnavailable, completedSessionId, sessions, actions } =
     useAppState();
   const active = status === 'running' || status === 'paused';
   const sessionPct = Math.round(progress * 100);
@@ -127,6 +128,13 @@ export function TimerPanel() {
       </div>
       <div className="mt-3 grid gap-1">
         <p className={cn('timer-hint text-sm text-muted-foreground', status === 'completed' && 'text-accent')}>{text.hint}</p>
+        {status === 'completed' && completedSessionId && (
+          <SessionNoteForm
+            key={completedSessionId}
+            savedNote={sessions.find((item) => item.id === completedSessionId)?.note ?? null}
+            onSave={actions.saveSessionNote}
+          />
+        )}
         {status === 'completed' && (
           <Button variant="link" asChild className="h-9 w-fit px-0">
             <Link to="/progress#session-journal">Посмотреть в журнале <ArrowRight /></Link>

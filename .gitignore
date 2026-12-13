@@ -40,3 +40,14 @@ Thumbs.db
 
 # Generated archives
 *.zip
+
+# Playwright generated reports
+playwright-report/
+test-results/
+playwright/.cache/
+playwright/.auth/
+.vercel
+.env*
+
+# Vercel local configuration
+.vercel/

@@ -110,13 +110,16 @@ export function ProgressScreen() {
             <ul className="grid gap-2">
               {sessions.slice(0, 8).map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-3 rounded-md border bg-input/20 px-3 py-2.5 text-sm">
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold tabular-nums">
                       {new Date(s.endedAt).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {minutesOf(s.elapsedMs)} из {s.durationMinutes} мин · {biomeLabel(s.biome)}
                     </p>
+                    {s.status === 'completed' && s.note && (
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm">{s.note}</p>
+                    )}
                   </div>
                   <Badge variant={s.status === 'completed' ? 'default' : 'outline'}>{s.status === 'completed' ? 'завершена' : 'прервана'}</Badge>
                 </li>

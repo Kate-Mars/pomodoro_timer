@@ -94,6 +94,7 @@ export type SessionEntry = {
   elapsedMs: number;
   biome: BiomeId;
   status: SessionStatus;
+  note?: string | null;
 };
 
 export type SessionStats = {
@@ -114,6 +115,13 @@ export const DEFAULT_SESSIONS: SessionLog = {
 };
 
 export const MAX_SESSIONS_KEPT = 20;
+export const MAX_SESSION_NOTE_LENGTH = 280;
+
+/** Empty or older note fields are treated as no note. */
+export function normalizeSessionNote(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  return raw.trim().slice(0, MAX_SESSION_NOTE_LENGTH) || null;
+}
 
 export function clampDurationMinutes(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_DURATION_MINUTES;
@@ -257,6 +265,7 @@ function readSessionEntry(raw: unknown): SessionEntry | null {
     elapsedMs: Math.max(0, Math.round(raw.elapsedMs)),
     biome: raw.biome,
     status,
+    note: normalizeSessionNote(raw.note),
   };
 }
 
@@ -284,6 +293,17 @@ export function loadSessions(): SessionLog {
     : [];
 
   return { version: 1, stats, items };
+}
+
+/** Change only the note in a completed entry; keep historical counters untouched. */
+export function withSessionNote(log: SessionLog, id: string, note: string | null): SessionLog {
+  if (!log.items.some((entry) => entry.id === id && entry.status === 'completed')) return log;
+  return {
+    ...log,
+    items: log.items.map((entry) =>
+      entry.id === id ? { ...entry, note: normalizeSessionNote(note) } : entry,
+    ),
+  };
 }
 
 export function saveSessions(log: SessionLog): boolean {

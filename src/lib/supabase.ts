@@ -3,6 +3,15 @@ import type { AuthUser } from './auth';
 
 const url = import.meta.env.VITE_SUPABASE_URL?.trim();
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+const allowMockAuth =
+  import.meta.env.DEV ||
+  import.meta.env.MODE === 'test' ||
+  import.meta.env.VITE_ALLOW_MOCK_AUTH === 'true';
+
+if ((!url || !key) && !allowMockAuth) {
+  throw new Error('Supabase configuration is required in production.');
+}
+
 export const supabase = url && key
   ? createClient(url, key, { auth: { flowType: 'pkce', detectSessionInUrl: false } })
   : null;

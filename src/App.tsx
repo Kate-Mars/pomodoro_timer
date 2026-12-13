@@ -27,6 +27,7 @@ import {
   clampDurationMinutes,
   clampProgress,
   clampVolume,
+  normalizeSessionNote,
   loadAudio,
   loadAtlas,
   loadBiome,
@@ -84,6 +85,7 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
   const [manualAudioOn, setManualAudioOn] = useState(false);
   const [world, setWorld] = useState<WorldSettings>(() => cloudInitial?.world ?? loadWorld());
   const [celebrating, setCelebrating] = useState(false);
+  const [completedSessionId, setCompletedSessionId] = useState<string | null>(null);
   const location = useLocation();
 
   const lastSaveRef = useRef({ at: 0, progress: state.island.progress });
@@ -92,7 +94,7 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
   const sessionBiomeRef = useRef<BiomeId>(biome);
 
   const localLog = useSessionLog(cloudInitial?.log);
-  const { record, clear } = localLog;
+  const { record, updateNote: updateLocalNote, clear } = localLog;
   const sessions = cloud.snapshot?.log.items ?? localLog.items;
   const stats = cloud.snapshot?.log.stats ?? localLog.stats;
   const [localAtlas, setAtlas] = useState<Atlas>(() => cloudInitial?.atlas ?? loadAtlas(loadSessions(), unlockedBiomes(stats.completed)));
@@ -195,6 +197,7 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
       biome: sessionBiomeRef.current,
       status: 'completed',
     };
+    setCompletedSessionId(entry.id);
     if (cloudEnabled) {
       recordCloud(entry);
       return;
@@ -290,6 +293,7 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
   }, [cloudEnabled, update]);
 
   const handleStart = () => {
+    setCompletedSessionId(null);
     setCelebrating(false);
     setProgress(0);
     setRestored(false);
@@ -312,6 +316,7 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
   };
 
   const applyClearIsland = (persist = true) => {
+    setCompletedSessionId(null);
     setCelebrating(false);
     setProgress(0);
     setRestored(false);
@@ -396,7 +401,18 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
     target?.focus({ preventScroll: true });
   };
 
+  const saveSessionNote = (note: string) => {
+    if (!completedSessionId) return;
+    const session = sessions.find((item) => item.id === completedSessionId);
+    // A completed session can be pending in the cloud queue; its ID is stable.
+    if (session && session.status !== 'completed') return;
+    const cleanNote = normalizeSessionNote(note);
+    if (cloudEnabled) cloud.updateNote(completedSessionId, cleanNote);
+    else updateLocalNote(completedSessionId, cleanNote);
+  };
+
   const actions: AppActions = {
+    saveSessionNote,
     start: handleStart,
     pause: handlePause,
     resume: timer.resume,
@@ -435,6 +451,7 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
     storageUnavailable,
     biome,
     sessions,
+    completedSessionId,
     stats,
     world,
     timeOfDay,

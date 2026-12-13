@@ -1,0 +1,2 @@
+# False positive: localStorage key, not an API secret
+7490b2c466eeb9dfe5fab6671a66cff5cc9f38a0:src/lib/storage.ts:generic-api-key:15

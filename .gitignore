@@ -46,3 +46,8 @@ playwright-report/
 test-results/
 playwright/.cache/
 playwright/.auth/
+.vercel
+.env*
+
+# Vercel local configuration
+.vercel/

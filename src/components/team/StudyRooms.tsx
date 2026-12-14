@@ -1,3 +1,4 @@
+import { RoomTimer } from './RoomTimer';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Users, Coffee, Plus, Crown,
@@ -148,19 +149,11 @@ export function StudyRooms() {
             </span>
           </div>
 
-          <div className="rounded-xl bg-background/60 p-5 text-center">
-            <p className="text-xs text-muted-foreground">
-              Продолжительность сессии
-            </p>
-
-            <p className="my-2 text-4xl font-bold tabular-nums text-primary">
-              {String(currentRoom.durationMinutes).padStart(2, '0')}:00
-            </p>
-
-            <p className="text-sm text-muted-foreground">
-              Ожидание участников
-            </p>
-          </div>
+          <RoomTimer
+            key={currentRoom.id}
+            room={currentRoom}
+            disabled={busy}
+          />
 
           <p className="text-sm font-semibold">
             Готовы: {

@@ -100,6 +100,16 @@ export function TeamScreen() {
     };
   }, [refresh, stats.completed, user.id]);
 
+  useEffect(() => {
+    const update = () => void refresh();
+
+    window.addEventListener('team-xp-updated', update);
+
+    return () => {
+      window.removeEventListener('team-xp-updated', update);
+    };
+  }, [refresh]);
+
   const perform = async (action: () => Promise<unknown>) => {
     if (pending.current) return;
 

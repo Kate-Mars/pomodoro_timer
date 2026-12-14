@@ -190,3 +190,46 @@ export async function setRoomReady(
     p_ready: ready,
   }) as boolean;
 }
+
+export type RoomTimerState = {
+  id: string;
+  startedAt: string;
+  endsAt: string;
+  serverNow: string;
+  durationMinutes: number;
+  cancelled: boolean;
+  participating: boolean;
+  claimed: boolean;
+};
+
+export async function loadRoomTimer(
+  roomId: string,
+): Promise<RoomTimerState | null> {
+  return await rpc('get_room_timer', {
+    p_room: roomId,
+  }) as RoomTimerState | null;
+}
+
+export async function startRoomSession(
+  roomId: string,
+): Promise<string> {
+  return await rpc('start_room_session', {
+    p_room: roomId,
+  }) as string;
+}
+
+export async function cancelRoomSession(
+  roomId: string,
+): Promise<boolean> {
+  return await rpc('cancel_room_session', {
+    p_room: roomId,
+  }) as boolean;
+}
+
+export async function claimRoomXp(
+  sessionId: string,
+): Promise<number> {
+  return Number(await rpc('claim_room_xp', {
+    p_session: sessionId,
+  }));
+}

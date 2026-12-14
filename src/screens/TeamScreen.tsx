@@ -1,3 +1,4 @@
+import { StudyRooms } from '@/components/team/StudyRooms';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -12,6 +13,9 @@ import { supabase } from '@/lib/supabase';
 
 import {
   loadTeam,
+  leaveTeam,
+  removeTeamMember,
+  rotateInvitation,
   createTeam,
   joinTeam,
   rankMembers,
@@ -418,6 +422,8 @@ export function TeamScreen() {
         </section>
       )}
 
+      <StudyRooms key={team.id} />
+
       <section className="panel grid gap-4 rounded-xl p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg font-bold">
@@ -532,6 +538,74 @@ export function TeamScreen() {
           пока страница открыта. Новая неделя начинается
           в понедельник по UTC.
         </p>
+      </section>
+
+      <section className="panel grid gap-3 rounded-xl p-5">
+        <h2 className="text-lg font-bold">
+          Управление командой
+        </h2>
+
+        {team.isOwner && (
+          <>
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm(
+                  'Обновить код приглашения? Старый код перестанет работать.',
+                )) {
+                  void perform(rotateInvitation);
+                }
+              }}
+            >
+              Обновить код приглашения
+            </Button>
+
+            {team.members.filter(
+              (member) => !member.isMe,
+            ).map((member) => (
+              <div
+                key={member.userId}
+                className="flex items-center justify-between gap-2 rounded-lg border p-3"
+              >
+                <span className="truncate text-sm font-semibold">
+                  {member.name}
+                </span>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => {
+                    if (window.confirm(
+                      `Исключить ${member.name} из команды?`,
+                    )) {
+                      void perform(
+                        () => removeTeamMember(member.userId),
+                      );
+                    }
+                  }}
+                >
+                  Исключить
+                </Button>
+              </div>
+            ))}
+          </>
+        )}
+
+        <Button
+          variant="destructive"
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm(
+              'Покинуть команду? Заработанный опыт останется в команде. Если участников больше нет, команда будет удалена.',
+            )) {
+              void perform(leaveTeam);
+            }
+          }}
+        >
+          Покинуть команду
+        </Button>
       </section>
 
       <section className="panel grid gap-3 rounded-xl p-5">

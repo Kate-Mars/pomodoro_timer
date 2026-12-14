@@ -124,3 +124,69 @@ export function teamError(error: unknown): string {
 
   return 'Не удалось выполнить действие. Проверь подключение.';
 }
+
+export type RoomMember = {
+  userId: string;
+  name: string;
+  ready: boolean;
+  isMe: boolean;
+  isOwner: boolean;
+};
+
+export type StudyRoom = {
+  id: string;
+  name: string;
+  durationMinutes: number;
+  isOwner: boolean;
+  members: RoomMember[];
+};
+
+export async function leaveTeam(): Promise<boolean> {
+  return await rpc('leave_study_team') as boolean;
+}
+
+export async function removeTeamMember(
+  userId: string,
+): Promise<boolean> {
+  return await rpc('remove_study_member', {
+    p_user: userId,
+  }) as boolean;
+}
+
+export async function rotateInvitation(): Promise<string> {
+  return await rpc('rotate_team_invitation') as string;
+}
+
+export async function loadRooms(): Promise<StudyRoom[]> {
+  return await rpc('get_study_rooms') as StudyRoom[];
+}
+
+export async function createRoom(
+  name: string,
+  duration: number,
+): Promise<string> {
+  return await rpc('create_study_room', {
+    p_name: name.trim(),
+    p_duration: duration,
+  }) as string;
+}
+
+export async function joinRoom(
+  roomId: string,
+): Promise<boolean> {
+  return await rpc('join_study_room', {
+    p_room: roomId,
+  }) as boolean;
+}
+
+export async function leaveRoom(): Promise<boolean> {
+  return await rpc('leave_study_room') as boolean;
+}
+
+export async function setRoomReady(
+  ready: boolean,
+): Promise<boolean> {
+  return await rpc('set_study_room_ready', {
+    p_ready: ready,
+  }) as boolean;
+}

@@ -140,6 +140,13 @@ export function TimerPanel() {
             <Link to="/progress#session-journal">Посмотреть в журнале <ArrowRight /></Link>
           </Button>
         )}
+        {status === 'completed' && (
+          <Button variant="outline" asChild className="mt-2">
+            <Link to="/treasure">
+              🎁 Забрать награду
+            </Link>
+          </Button>
+        )}
         {restored && status === 'idle' && <p className="text-xs text-muted-foreground">Остров восстановлен с прошлого раза. Новая сессия начнёт стройку заново.</p>}
         {storageUnavailable && <p className="text-xs text-destructive">Браузер не даёт сохранять данные — прогресс живёт только до закрытия вкладки.</p>}
       </div>

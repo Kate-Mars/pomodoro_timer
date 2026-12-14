@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { BarChart3, Info, LogOut, Settings2, Timer, UserRound } from 'lucide-react';
+import { Gift, BarChart3, Info, LogOut, Settings2, Timer, UserRound } from 'lucide-react';
 import { useAppState } from '@/AppStateContext';
 import { Logo } from '@/components/Logo';
 import { formatClock } from '@/lib/format';
@@ -18,6 +18,7 @@ const LINKS = [
   { to: '/', label: 'Таймер', short: 'Таймер', icon: Timer },
   { to: '/settings', label: 'Настройки', short: 'Настройки', icon: Settings2 },
   { to: '/progress', label: 'Прогресс', short: 'Прогресс', icon: BarChart3 },
+  { to: '/treasure', label: 'Сокровища', short: 'Сундуки', icon: Gift },
   { to: '/about', label: 'О приложении', short: 'Инфо', icon: Info },
 ];
 
@@ -90,7 +91,7 @@ export function AppHeader() {
       {/* мобильная навигация снизу: крупные цели под большой палец */}
       <nav
         aria-label="Основная навигация"
-        className="panel fixed inset-x-2 bottom-2 z-30 grid grid-cols-4 gap-1 rounded-lg p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden"
+        className="panel fixed inset-x-2 bottom-2 z-30 grid grid-cols-5 gap-1 rounded-lg p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden"
       >
         {LINKS.map(({ to, short, icon: Icon }) => (
           <NavLink

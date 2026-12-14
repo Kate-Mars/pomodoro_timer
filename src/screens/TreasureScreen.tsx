@@ -1,3 +1,5 @@
+import { TreasureChest } from '@/components/TreasureChest';
+import { TreasurePreview } from '@/components/world/TreasurePreview';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Coins, Gift, Lock, Check, Sparkles } from 'lucide-react';
 import { useAppState } from '@/AppStateContext';
@@ -145,6 +147,43 @@ export function TreasureScreen() {
         <Sparkles className="size-10 text-amber-400" />
       </div>
 
+      <section className="panel grid gap-3 rounded-xl p-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="font-bold">Коллекция островов</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {loading
+                ? 'Загрузка…'
+                : `Собрано ${state.purchased.length} из ${TREASURE_ISLANDS.length}`}
+            </p>
+          </div>
+
+          <Sparkles className="size-7 text-amber-400" />
+        </div>
+
+        <div
+          role="progressbar"
+          aria-label="Прогресс коллекции"
+          aria-valuemin={0}
+          aria-valuemax={TREASURE_ISLANDS.length}
+          aria-valuenow={state.purchased.length}
+          className="h-2.5 overflow-hidden rounded-full bg-muted"
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-500"
+            style={{
+              width: `${state.purchased.length / TREASURE_ISLANDS.length * 100}%`,
+            }}
+          />
+        </div>
+
+        {state.purchased.length === TREASURE_ISLANDS.length && (
+          <p className="text-sm font-semibold text-amber-400">
+            Коллекция полностью собрана!
+          </p>
+        )}
+      </section>
+
       {error && (
         <p role="alert" className="panel rounded-lg p-3 text-destructive">
           {error}
@@ -183,11 +222,9 @@ export function TreasureScreen() {
             {state.chests.map((chest) => (
               <div
                 key={chest.session_id}
-                className="grid justify-items-center gap-3 rounded-lg border border-amber-400/30 bg-amber-400/5 p-4"
+                className="group grid justify-items-center gap-3 rounded-lg border border-amber-400/30 bg-amber-400/5 p-4"
               >
-                <div className="text-6xl" aria-hidden="true">
-                  🎁
-                </div>
+                <TreasureChest />
                 <p className="font-semibold">
                   Сундук за сессию
                 </p>
@@ -225,53 +262,82 @@ export function TreasureScreen() {
         )}
 
 
-        {TREASURE_ISLANDS.map((island) => {
-          const owned = state.purchased.includes(island.id);
-          const affordable = state.coins >= island.price;
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {TREASURE_ISLANDS.map((island) => {
+            const owned = state.purchased.includes(island.id);
+            const selected = state.selectedIsland === island.id;
+            const affordable = state.coins >= island.price;
 
-          return (
-            <div
-              key={island.id}
-              className="flex flex-wrap items-center gap-4 rounded-lg border p-4"
-            >
-              <div
-                className="grid size-16 place-items-center rounded-lg"
-                style={{ backgroundColor: island.color }}
+            return (
+              <article
+                key={island.id}
+                className={`overflow-hidden rounded-xl border transition-colors ${
+                  selected
+                    ? 'border-primary'
+                    : 'border-border'
+                }`}
               >
-                <Sparkles className="size-8 text-white" />
-              </div>
+                <div className="relative">
+                  <TreasurePreview island={island.id} />
 
-              <div className="min-w-[140px] flex-1">
-                <p className="font-bold">{island.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {island.description}
-                </p>
-                <p className="mt-2 flex items-center gap-1 text-sm text-amber-400">
-                  <Coins className="size-4" />
-                  {island.price}
-                </p>
-              </div>
+                  {owned && (
+                    <span className="absolute right-2 top-2 rounded-md bg-black/60 px-2 py-1 text-xs text-white">
+                      {selected ? 'Активный' : 'В коллекции'}
+                    </span>
+                  )}
+                </div>
 
-              <Button
-                variant={owned ? 'secondary' : 'default'}
-                disabled={loading || busy || (!owned && !affordable) || state.selectedIsland === island.id}
-                onClick={() => owned ? handleSelect(island.id) : handleBuy(island.id)}
-              >
-                {owned ? (
-                  <><Check className="size-4" /> {
-                    state.selectedIsland === island.id
-                      ? 'Выбран'
-                      : 'Выбрать'
-                  }</>
-                ) : affordable ? (
-                  'Купить'
-                ) : (
-                  <><Lock className="size-4" /> Не хватает</>
-                )}
-              </Button>
-            </div>
-          );
-        })}
+                <div className="grid gap-3 p-4">
+                  <div>
+                    <h3 className="font-bold">{island.name}</h3>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {island.description}
+                    </p>
+                  </div>
+
+                  {!owned && (
+                    <p className="flex items-center gap-2 font-semibold text-amber-400">
+                      <Coins className="size-4" />
+                      {island.price} монет
+                    </p>
+                  )}
+
+                  <Button
+                    className="w-full"
+                    variant={owned ? 'secondary' : 'default'}
+                    disabled={
+                      loading ||
+                      busy ||
+                      selected ||
+                      (!owned && !affordable)
+                    }
+                    onClick={() =>
+                      owned
+                        ? handleSelect(island.id)
+                        : handleBuy(island.id)
+                    }
+                  >
+                    {selected ? (
+                      <><Check className="size-4" /> Выбран</>
+                    ) : owned ? (
+                      'Выбрать остров'
+                    ) : affordable ? (
+                      'Купить остров'
+                    ) : (
+                      <><Lock className="size-4" /> Не хватает монет</>
+                    )}
+                  </Button>
+
+                  {!owned && !affordable && !loading && (
+                    <p className="text-center text-xs text-muted-foreground">
+                      Осталось накопить {island.price - state.coins} монет
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </section>
     </PageShell>
   );

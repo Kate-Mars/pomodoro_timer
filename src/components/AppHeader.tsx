@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { BarChart3, Info, LogOut, Settings2, Timer, UserRound } from 'lucide-react';
+import { Users, Gift, BarChart3, Info, LogOut, Settings2, Timer, UserRound } from 'lucide-react';
 import { useAppState } from '@/AppStateContext';
 import { Logo } from '@/components/Logo';
 import { formatClock } from '@/lib/format';
@@ -18,6 +18,8 @@ const LINKS = [
   { to: '/', label: 'Таймер', short: 'Таймер', icon: Timer },
   { to: '/settings', label: 'Настройки', short: 'Настройки', icon: Settings2 },
   { to: '/progress', label: 'Прогресс', short: 'Прогресс', icon: BarChart3 },
+  { to: '/treasure', label: 'Сокровища', short: 'Сундуки', icon: Gift },
+  { to: '/team', label: 'Команда', short: 'Команда', icon: Users },
   { to: '/about', label: 'О приложении', short: 'Инфо', icon: Info },
 ];
 
@@ -62,7 +64,7 @@ export function AppHeader() {
           <Logo />
         </NavLink>
 
-        <nav aria-label="Основная навигация" className="panel hidden items-center gap-1 rounded-lg p-1 md:flex">
+        <nav aria-label="Основная навигация" className="panel hidden items-center gap-1 rounded-lg p-1 lg:flex">
           {LINKS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -90,7 +92,7 @@ export function AppHeader() {
       {/* мобильная навигация снизу: крупные цели под большой палец */}
       <nav
         aria-label="Основная навигация"
-        className="panel fixed inset-x-2 bottom-2 z-30 grid grid-cols-4 gap-1 rounded-lg p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden"
+        className="panel fixed inset-x-2 bottom-2 z-30 grid grid-cols-6 gap-1 rounded-lg p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] lg:hidden"
       >
         {LINKS.map(({ to, short, icon: Icon }) => (
           <NavLink
@@ -100,7 +102,7 @@ export function AppHeader() {
             aria-label={short}
             className={({ isActive }) =>
               cn(
-                'flex h-13 flex-col items-center justify-center gap-1 rounded-md text-[11px] font-semibold text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                'flex h-13 flex-col items-center justify-center gap-1 rounded-md text-[10px] font-semibold text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 isActive && 'bg-secondary text-foreground',
               )
             }

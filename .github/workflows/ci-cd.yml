@@ -5,6 +5,8 @@ on:
     branches:
       - main
       - feature/idz2
+      - feature/together-update
+      - feature/treasure-update
   pull_request:
     branches:
       - main
@@ -102,3 +104,12 @@ jobs:
             --retry 5 --retry-delay 5 \
             https://pomodoro-island.vercel.app/ \
             -o /dev/null
+
+      - name: Install dependencies for production checks
+        run: npm ci
+
+      - name: Install Chromium for production checks
+        run: npx playwright install --with-deps chromium
+
+      - name: Run production security and smoke tests
+        run: npm run test:production

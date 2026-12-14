@@ -945,3 +945,173 @@
     font-size: clamp(56px, 15vw, 88px);
   }
 }
+
+/* Treasure Update */
+
+.world[data-treasure="crystal"] .island-float {
+  filter: hue-rotate(18deg) saturate(1.08) brightness(1.03)
+    drop-shadow(0 0 12px #b69ce844);
+}
+
+.world[data-treasure="moon"] .island-float {
+  filter: hue-rotate(145deg) saturate(0.75)
+    brightness(0.85) drop-shadow(0 0 24px #829ee866);
+}
+
+.world[data-treasure="golden"] .island-float {
+  filter: sepia(0.7) saturate(1.65)
+    drop-shadow(0 0 20px #e5b95c66);
+}
+
+.world[data-treasure="crystal"] .sky-haze {
+  background: radial-gradient(
+    ellipse at center,
+    #c5a5ff44,
+    transparent 70%
+  );
+}
+
+.world[data-treasure="moon"] .sky-haze {
+  background: radial-gradient(
+    ellipse at center,
+    #5367bc55,
+    transparent 75%
+  );
+}
+
+.world[data-treasure="golden"] .sky-haze {
+  background: radial-gradient(
+    ellipse at center,
+    #efbf6555,
+    transparent 70%
+  );
+}
+
+.treasure-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.treasure-decoration-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.treasure-spark {
+  animation: treasure-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes treasure-twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .treasure-spark {
+    animation: none;
+  }
+}
+
+[data-motion="off"] .treasure-spark {
+  animation: none;
+}
+
+
+.treasure-decor--crystal .treasure-decoration-svg {
+  overflow: visible;
+}
+
+.treasure-crystal-shadow {
+  fill: #2f2550;
+  opacity: 0.22;
+}
+
+.treasure-crystal-face {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.5;
+}
+
+.treasure-crystal-face--top {
+  fill: #efe8ff;
+}
+
+.treasure-crystal-face--left {
+  fill: #ccb8ff;
+}
+
+.treasure-crystal-face--right {
+  fill: #9477ea;
+}
+
+.treasure-crystal-edge {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.treasure-crystal-bob {
+  animation: treasure-crystal-bob 4.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes treasure-crystal-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Native voxel crystal island */
+.world[data-treasure="crystal"] .island-float {
+  filter: none;
+}
+
+.world[data-treasure="crystal"] .treasure-decor {
+  display: none;
+}
+
+.world[data-treasure="crystal"] .sky-haze {
+  background: radial-gradient(
+    ellipse at center,
+    #b29ad91f,
+    transparent 70%
+  );
+}
+
+/* Premium voxel worlds */
+
+.world[data-treasure] .island-float {
+  filter: none;
+}
+
+.world[data-treasure="crystal"] .sky-haze {
+  background: radial-gradient(
+    ellipse at 65% 50%,
+    #d2b6f533,
+    transparent 75%
+  );
+}
+
+.world[data-treasure="moon"] .sky-haze {
+  background: radial-gradient(
+    ellipse at 65% 50%,
+    #7c9bd844,
+    transparent 75%
+  );
+}
+
+.world[data-treasure="golden"] .sky-haze {
+  background: radial-gradient(
+    ellipse at 65% 50%,
+    #ffe0a044,
+    transparent 75%
+  );
+}

@@ -272,3 +272,24 @@ export async function setTeamVisibility(
     p_public: visibility,
   }) as boolean;
 }
+
+export type TeamChallengesData = {
+  weekStart: string;
+  weekEnd: string;
+  totalXp: number;
+  totalMinutes: number;
+  totalSessions: number;
+  totalMembers: number;
+  weeklyXp: number;
+  weeklyMinutes: number;
+  weeklySessions: number;
+  sharedSessions: number;
+  achievements: string[];
+  completedGoals: string[];
+};
+
+export async function loadTeamChallenges():
+  Promise<TeamChallengesData | null> {
+  const data = await rpc('get_team_challenges');
+  return data as TeamChallengesData | null;
+}

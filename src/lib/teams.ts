@@ -233,3 +233,42 @@ export async function claimRoomXp(
     p_session: sessionId,
   }));
 }
+
+export type GlobalTeam = {
+  id: string;
+  name: string;
+  rank: number;
+  xp: number;
+  totalXp: number;
+  weeklyXp: number;
+  level: number;
+  minutes: number;
+  sessions: number;
+  members: number;
+  isMine: boolean;
+};
+
+export type GlobalLeaderboard = {
+  leaders: GlobalTeam[];
+  myRank: number | null;
+};
+
+export async function loadGlobalLeaderboard(
+  period: LeaderboardPeriod,
+): Promise<GlobalLeaderboard> {
+  return await rpc('get_global_leaderboard', {
+    p_period: period,
+  }) as GlobalLeaderboard;
+}
+
+export async function loadTeamVisibility(): Promise<boolean> {
+  return await rpc('get_team_visibility') as boolean;
+}
+
+export async function setTeamVisibility(
+  visibility: boolean,
+): Promise<boolean> {
+  return await rpc('set_team_visibility', {
+    p_public: visibility,
+  }) as boolean;
+}

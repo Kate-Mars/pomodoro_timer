@@ -1,3 +1,4 @@
+import { GlobalLeaderboard } from '@/components/team/GlobalLeaderboard';
 import { TeamIsland } from '@/components/team/TeamIsland';
 import { StudyRooms } from '@/components/team/StudyRooms';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -297,7 +298,8 @@ export function TeamScreen() {
             </Button>
           </form>
         </div>
-      </PageShell>
+        <GlobalLeaderboard />
+    </PageShell>
     );
   }
 
@@ -552,6 +554,8 @@ export function TeamScreen() {
           в понедельник по UTC.
         </p>
       </section>
+
+      <GlobalLeaderboard key={`league-${team.id}`} team={team} />
 
       <section className="panel grid gap-3 rounded-xl p-5">
         <h2 className="text-lg font-bold">

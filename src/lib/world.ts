@@ -1,3 +1,5 @@
+import { TREASURE_PALETTES } from './treasurePalettes';
+import type { TreasureIslandId } from './treasure';
 /**
  * Остров: рельеф, постройки и порядок строительства.
  * Геометрия общая для всех биомов, отличаются материалы и некоторые объекты
@@ -182,6 +184,16 @@ export const PALETTES: Record<BiomeId, Palette> = {
   },
 };
 
+
+export function worldPalette(
+  biome: BiomeId,
+  treasure?: TreasureIslandId | null,
+): Palette {
+  return treasure
+    ? TREASURE_PALETTES[treasure]
+    : PALETTES[biome];
+}
+
 /* ---------- рельеф ---------- */
 
 const N = 12;
@@ -230,8 +242,8 @@ function nearWaterOrEdge(x: number, y: number): boolean {
   return false;
 }
 
-export function terrainBoxes(biome: BiomeId): Box[] {
-  const p = PALETTES[biome];
+export function terrainBoxes(biome: BiomeId, treasure?: TreasureIslandId | null): Box[] {
+  const p = worldPalette(biome, treasure);
   const boxes: Box[] = [];
   for (const c of CELLS) {
     for (let z = c.bottom; z <= c.top; z += 1) {
@@ -265,6 +277,15 @@ export function terrainBoxes(biome: BiomeId): Box[] {
         const ore = hash3(c.x, c.y, z) > 0.85;
         color = ore ? (biome === 'mushroom' ? '#6fd0c8' : '#7a6a8a') : p.stoneDark;
       }
+
+      if (treasure && z < -1 && hash3(c.x, c.y, z + 87) > 0.84) {
+        color = treasure === 'crystal'
+          ? '#9a82b9'
+          : treasure === 'moon'
+            ? '#7ea7c4'
+            : '#cfad58';
+      }
+
       boxes.push({ x: c.x, y: c.y, z, w: 1, d: 1, h: 1, color, cap, cull: true });
     }
   }
@@ -468,11 +489,19 @@ function bush(biome: BiomeId, x: number, y: number, p: Palette): Box {
 const GROUND_SPOTS: Array<[number, number]> = [[1, 2], [10, 4], [4, 8], [0, 7], [11, 7], [9, 11], [0, 5], [6, 11], [4, 3]];
 
 /** Начальный остров: дерево, кусты и характерная мелочь биома. */
-export function baseDecor(biome: BiomeId): Box[] {
-  const p = PALETTES[biome];
+export function baseDecor(biome: BiomeId, treasure?: TreasureIslandId | null): Box[] {
+  const p = worldPalette(biome, treasure);
   const out = [...treeFor(biome, 'a', 3, 4, p), bush(biome, 1, 5, p), bush(biome, 11, 6, p), bush(biome, 6, 10, p)];
   GROUND_SPOTS.slice(0, 5).forEach(([x, y], i) => {
-    if (hasCell(x, y)) out.push(...smallPlant(biome, x, y, p, i));
+
+    if (hasCell(x, y)) {
+      if (treasure) {
+        out.push(...treasureMinerals(x, y, treasure));
+      } else {
+        out.push(...smallPlant(biome, x, y, p, i));
+      }
+    }
+
   });
   return out;
 }
@@ -481,8 +510,8 @@ export function baseDecor(biome: BiomeId): Box[] {
  * Развитие биома: чем больше сессий завершено в этом месте, тем оно уютнее.
  * Стадия 1 — больше растительности, 2 — первая достопримечательность, 3 — вторая.
  */
-export function stageDecor(biome: BiomeId, stage: number): Box[] {
-  const p = PALETTES[biome];
+export function stageDecor(biome: BiomeId, stage: number, treasure?: TreasureIslandId | null): Box[] {
+  const p = worldPalette(biome, treasure);
   const out: Box[] = [];
   if (stage >= 1) {
     GROUND_SPOTS.slice(5).forEach(([x, y], i) => {
@@ -568,8 +597,8 @@ function landmark(biome: BiomeId, n: 1 | 2, x: number, y: number, p: Palette): B
 
 const HOUSE = { x0: 6, x1: 9, y0: 2, y1: 4 };
 
-export function pieceBoxes(id: PieceId, biome: BiomeId): Box[] {
-  const p = PALETTES[biome];
+export function pieceBoxes(id: PieceId, biome: BiomeId, treasure?: TreasureIslandId | null): Box[] {
+  const p = worldPalette(biome, treasure);
   const g = (x: number, y: number) => groundZ(x, y);
   const out: Box[] = [];
 
@@ -794,4 +823,177 @@ export function characterBoxes(pose: CharacterPose): { body: Box[]; arm: Box[] }
   }
   body.unshift({ x: x - 0.16, y: y + 0.06, z: bz + 0.05, w: 0.16, d: 0.18, h: 0.5, color: COMMON.shirt });
   return { body, arm };
+}
+
+/** Объёмные кристаллы, встроенные в геометрию острова. */
+export function crystalCluster(x: number, y: number): Box[] {
+  const z = groundZ(x, y);
+
+  if (!hasCell(x, y)) return [];
+
+  const boxes: Box[] = [
+    {
+      x: x + 0.06,
+      y: y + 0.06,
+      z,
+      w: 0.88,
+      d: 0.88,
+      h: 0.22,
+      color: '#625475',
+      cap: '#817092',
+    },
+  ];
+
+  const shards = [
+    { x: 0.16, y: 0.18, size: 0.38, height: 1.12 },
+    { x: 0.60, y: 0.12, size: 0.24, height: 0.65 },
+    { x: 0.20, y: 0.66, size: 0.22, height: 0.48 },
+    { x: 0.59, y: 0.60, size: 0.30, height: 0.82 },
+  ];
+
+  for (const shard of shards) {
+    const baseZ = z + 0.22;
+
+    boxes.push({
+      x: x + shard.x,
+      y: y + shard.y,
+      z: baseZ,
+      w: shard.size,
+      d: shard.size,
+      h: shard.height,
+      color: '#9578c2',
+      cap: '#c4afea',
+    });
+
+    boxes.push({
+      x: x + shard.x + shard.size * 0.15,
+      y: y + shard.y + shard.size * 0.15,
+      z: baseZ + shard.height,
+      w: shard.size * 0.7,
+      d: shard.size * 0.7,
+      h: shard.size * 0.45,
+      color: '#b59bdd',
+      cap: '#e1d4f7',
+    });
+
+    boxes.push({
+      x: x + shard.x + shard.size * 0.32,
+      y: y + shard.y + shard.size * 0.32,
+      z: baseZ + shard.height + shard.size * 0.45,
+      w: shard.size * 0.36,
+      d: shard.size * 0.36,
+      h: shard.size * 0.25,
+      color: '#d3bdf2',
+      special: 'glow',
+    });
+  }
+
+  return boxes;
+}
+
+export function crystalDecor(biome: BiomeId): Box[] {
+  const original = baseDecor(biome);
+
+  const spots: Array<[number, number]> = [
+    [1, 5],
+    [11, 6],
+    [6, 10],
+    [4, 8],
+    [10, 4],
+  ];
+
+  const preserved = original.filter((box) =>
+    !spots.some(([x, y]) =>
+      box.x >= x && box.x < x + 1 &&
+      box.y >= y && box.y < y + 1
+    )
+  );
+
+  return [
+    ...preserved,
+    ...spots.flatMap(([x, y]) => crystalCluster(x, y)),
+  ];
+}
+
+/** Аметистовая руда внутри существующей породы. */
+export function crystalTerrain(biome: BiomeId): Box[] {
+  return terrainBoxes(biome).map((box) => {
+    if (
+      box.z < 0 &&
+      hash3(box.x, box.y, box.z + 50) > 0.76
+    ) {
+      return {
+        ...box,
+        color: '#827098',
+        cap: '#aa91ce',
+      };
+    }
+
+    return box;
+  });
+}
+
+export function treasureMinerals(
+  x: number,
+  y: number,
+  island: 'crystal' | 'moon' | 'golden',
+): Box[] {
+  if (!hasCell(x, y)) return [];
+
+  const z = groundZ(x, y);
+  const out: Box[] = [];
+
+  const colors = {
+    crystal: ['#826ca8', '#b69ad9', '#dccaf1'],
+    moon: ['#647b9e', '#9dbdd6', '#c4edf5'],
+    golden: ['#96703c', '#ceaa59', '#f3d996'],
+  }[island];
+
+  out.push({
+    x: x + 0.08,
+    y: y + 0.08,
+    z,
+    w: 0.84,
+    d: 0.84,
+    h: 0.16,
+    color: colors[0],
+  });
+
+  const positions = [
+    [0.15, 0.20, 0.30],
+    [0.53, 0.16, 0.24],
+    [0.22, 0.60, 0.20],
+    [0.57, 0.55, 0.28],
+  ];
+
+  positions.forEach(([dx, dy, size], i) => {
+    const height =
+      0.35 + hash3(x, y, i + 71) * 0.75;
+
+    out.push({
+      x: x + dx,
+      y: y + dy,
+      z: z + 0.16,
+      w: size,
+      d: size,
+      h: height,
+      color: colors[1],
+      cap: colors[2],
+    });
+
+    out.push({
+      x: x + dx + size * 0.15,
+      y: y + dy + size * 0.15,
+      z: z + 0.16 + height,
+      w: size * 0.7,
+      d: size * 0.7,
+      h: size * 0.6,
+      color: colors[2],
+      ...(island !== 'golden'
+        ? { special: 'glow' as const }
+        : {}),
+    });
+  });
+
+  return out;
 }

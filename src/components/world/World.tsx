@@ -1,9 +1,8 @@
-import { TreasureDecor } from './TreasureDecor';
 import type { TreasureIslandId } from '@/lib/treasure';
 import { memo, useEffect, useRef, useState } from 'react';
 import type { BiomeId } from '@/lib/biomes';
 import { biomeDef, effectiveWeather } from '@/lib/biomes';
-import { PALETTES } from '@/lib/world';
+import { worldPalette } from '@/lib/world';
 import type { TimeOfDay } from '@/lib/daycycle';
 import type { MotionLevel, Weather } from '@/lib/storage';
 import type { CharacterPose } from '@/lib/world';
@@ -92,7 +91,7 @@ function WorldImpl({ treasureIsland, biome, progress, time, weather: rawWeather,
   const isNight = time === 'night';
   const sunPos = SUN_POS[time];
   const def = biomeDef(biome);
-  const isleTop = PALETTES[biome].top;
+  const isleTop = worldPalette(biome, treasureIsland).top;
 
   // Смена биома — мягкий наплыв: старый остров тает, новый проявляется.
   const [leaving, setLeaving] = useState<{ biome: BiomeId; stage: number } | null>(null);
@@ -108,7 +107,7 @@ function WorldImpl({ treasureIsland, biome, progress, time, weather: rawWeather,
   }, [biome, stage]);
 
   const scene = (b: BiomeId, st: number) => (
-    <WorldScene biome={b} progress={progress} time={time} weather={weather} effects={effects} pose={pose} celebrating={celebrating} stage={st} />
+    <WorldScene treasureIsland={treasureIsland} biome={b} progress={progress} time={time} weather={weather} effects={effects} pose={pose} celebrating={celebrating} stage={st} />
   );
 
   return (
@@ -163,9 +162,7 @@ function WorldImpl({ treasureIsland, biome, progress, time, weather: rawWeather,
           {leaving && <div className="island-swap island-swap--out">{scene(leaving.biome, leaving.stage)}</div>}
           <div key={biome} className={cn('island-swap', leaving && 'island-swap--in')}>
             {scene(biome, stage)}
-            {treasureIsland && (
-              <TreasureDecor island={treasureIsland} />
-            )}
+            
 
           </div>
         </div>

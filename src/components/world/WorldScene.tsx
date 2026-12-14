@@ -1,3 +1,4 @@
+import type { TreasureIslandId } from '@/lib/treasure';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { BiomeId, Particle } from '@/lib/biomes';
 import { biomeDef } from '@/lib/biomes';
@@ -6,7 +7,7 @@ import { buildItems, boundsOf, project, pts, sortItems } from '@/lib/voxel';
 import {
   CHIMNEY,
   LIGHTS,
-  PALETTES,
+  worldPalette,
   PIECE_ORDER,
   RIVER_END_X,
   baseDecor,
@@ -23,6 +24,7 @@ import { LIGHT_BY_TIME, WEATHER_LIGHT } from '@/lib/daycycle';
 import type { Weather } from '@/lib/storage';
 
 type Props = {
+  treasureIsland?: TreasureIslandId | null;
   biome: BiomeId;
   progress: number;
   time: TimeOfDay;
@@ -112,19 +114,22 @@ function glowSpots(boxes: Box[]) {
     .map((b) => ({ ...project(b.x + b.w / 2, b.y + b.d / 2, b.z + b.h), r: 6 + Math.min(18, b.w * 12) }));
 }
 
-function buildStatic(biome: BiomeId) {
-  const terrain = buildItems('terrain', terrainBoxes(biome)).map((i) => ({ ...i, piece: 'terrain' as const }));
-  const decorBoxes = baseDecor(biome);
+function buildStatic(
+  biome: BiomeId,
+  treasureIsland?: TreasureIslandId | null,
+) {
+  const terrain = buildItems('terrain', terrainBoxes(biome, treasureIsland)).map((i) => ({ ...i, piece: 'terrain' as const }));
+  const decorBoxes = baseDecor(biome, treasureIsland);
   const decor = buildItems('decor', decorBoxes, unitKeys(decorBoxes)).map((i) => ({ ...i, piece: 'decor' as const }));
   const pieces = new Map<PieceId, PieceItems[]>();
   const pieceGlows = new Map<PieceId, ReturnType<typeof glowSpots>>();
   for (const id of PIECE_ORDER) {
-    const boxes = pieceBoxes(id, biome);
+    const boxes = pieceBoxes(id, biome, treasureIsland);
     pieces.set(id, buildItems(id, boxes, unitKeys(boxes)).map((i) => ({ ...i, piece: id })));
     pieceGlows.set(id, glowSpots(boxes));
   }
   const stages = [0, 1, 2, 3].map((s) => {
-    const boxes = stageDecor(biome, s);
+    const boxes = stageDecor(biome, s, treasureIsland);
     return {
       items: buildItems(`stage${s}`, boxes, unitKeys(boxes)).map((i) => ({ ...i, piece: 'stage' as const })),
       glows: glowSpots(boxes),
@@ -286,10 +291,10 @@ function Particles({ kinds, time, weather }: { kinds: Particle[]; time: TimeOfDa
   );
 }
 
-function WorldSceneImpl({ biome, progress, time, weather, effects, pose, celebrating, stage = 0 }: Props) {
-  const scene = useMemo(() => buildStatic(biome), [biome]);
+function WorldSceneImpl({ treasureIsland, biome, progress, time, weather, effects, pose, celebrating, stage = 0 }: Props) {
+  const scene = useMemo(() => buildStatic(biome, treasureIsland), [biome, treasureIsland]);
   const def = biomeDef(biome);
-  const palette = PALETTES[biome];
+  const palette = worldPalette(biome, treasureIsland);
   const visible = visiblePieceIds(progress);
   const visibleKey = visible.join('|');
 

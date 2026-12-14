@@ -949,8 +949,8 @@
 /* Treasure Update */
 
 .world[data-treasure="crystal"] .island-float {
-  filter: hue-rotate(65deg) saturate(1.25)
-    drop-shadow(0 0 20px #b69ce855);
+  filter: hue-rotate(18deg) saturate(1.08) brightness(1.03)
+    drop-shadow(0 0 12px #b69ce844);
 }
 
 .world[data-treasure="moon"] .island-float {
@@ -1017,4 +1017,101 @@
 
 [data-motion="off"] .treasure-spark {
   animation: none;
+}
+
+
+.treasure-decor--crystal .treasure-decoration-svg {
+  overflow: visible;
+}
+
+.treasure-crystal-shadow {
+  fill: #2f2550;
+  opacity: 0.22;
+}
+
+.treasure-crystal-face {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.5;
+}
+
+.treasure-crystal-face--top {
+  fill: #efe8ff;
+}
+
+.treasure-crystal-face--left {
+  fill: #ccb8ff;
+}
+
+.treasure-crystal-face--right {
+  fill: #9477ea;
+}
+
+.treasure-crystal-edge {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.8);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.treasure-crystal-bob {
+  animation: treasure-crystal-bob 4.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes treasure-crystal-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Native voxel crystal island */
+.world[data-treasure="crystal"] .island-float {
+  filter: none;
+}
+
+.world[data-treasure="crystal"] .treasure-decor {
+  display: none;
+}
+
+.world[data-treasure="crystal"] .sky-haze {
+  background: radial-gradient(
+    ellipse at center,
+    #b29ad91f,
+    transparent 70%
+  );
+}
+
+/* Premium voxel worlds */
+
+.world[data-treasure] .island-float {
+  filter: none;
+}
+
+.world[data-treasure="crystal"] .sky-haze {
+  background: radial-gradient(
+    ellipse at 65% 50%,
+    #d2b6f533,
+    transparent 75%
+  );
+}
+
+.world[data-treasure="moon"] .sky-haze {
+  background: radial-gradient(
+    ellipse at 65% 50%,
+    #7c9bd844,
+    transparent 75%
+  );
+}
+
+.world[data-treasure="golden"] .sky-haze {
+  background: radial-gradient(
+    ellipse at 65% 50%,
+    #ffe0a044,
+    transparent 75%
+  );
 }

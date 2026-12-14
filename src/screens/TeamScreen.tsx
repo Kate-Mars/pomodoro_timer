@@ -1,3 +1,4 @@
+import { TeamIsland } from '@/components/team/TeamIsland';
 import { StudyRooms } from '@/components/team/StudyRooms';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -431,6 +432,8 @@ export function TeamScreen() {
           </Button>
         </section>
       )}
+
+      <TeamIsland key={team.id} xp={team.xp} />
 
       <StudyRooms key={team.id} />
 

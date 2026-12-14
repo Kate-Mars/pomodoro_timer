@@ -10,6 +10,7 @@ import {
   loadTreasure,
   openChest,
   buyIsland,
+  selectIsland,
 } from '@/lib/treasure';
 import type { TreasureIslandId } from '@/lib/treasure';
 
@@ -92,6 +93,26 @@ export function TreasureScreen() {
         success
           ? 'Новый остров теперь в твоей коллекции!'
           : 'Недостаточно монет.',
+      );
+    });
+  };
+
+
+  const handleSelect = (id: TreasureIslandId | null) => {
+    void perform(async () => {
+      const success = await selectIsland(id);
+
+      if (!success) {
+        setMessage('Сначала приобрети этот остров.');
+        return;
+      }
+
+      window.dispatchEvent(new Event('treasure-updated'));
+
+      setMessage(
+        id
+          ? 'Новый остров выбран!'
+          : 'Обычное оформление восстановлено.',
       );
     });
   };
@@ -193,6 +214,17 @@ export function TreasureScreen() {
       <section className="panel grid gap-4 rounded-lg p-5">
         <h2 className="text-lg font-bold">Магазин островов</h2>
 
+        {state.selectedIsland && (
+          <Button
+            variant="outline"
+            disabled={busy || loading}
+            onClick={() => handleSelect(null)}
+          >
+            Вернуть обычный остров
+          </Button>
+        )}
+
+
         {TREASURE_ISLANDS.map((island) => {
           const owned = state.purchased.includes(island.id);
           const affordable = state.coins >= island.price;
@@ -222,11 +254,15 @@ export function TreasureScreen() {
 
               <Button
                 variant={owned ? 'secondary' : 'default'}
-                disabled={loading || busy || owned || !affordable}
-                onClick={() => handleBuy(island.id)}
+                disabled={loading || busy || (!owned && !affordable) || state.selectedIsland === island.id}
+                onClick={() => owned ? handleSelect(island.id) : handleBuy(island.id)}
               >
                 {owned ? (
-                  <><Check className="size-4" /> Куплен</>
+                  <><Check className="size-4" /> {
+                    state.selectedIsland === island.id
+                      ? 'Выбран'
+                      : 'Выбрать'
+                  }</>
                 ) : affordable ? (
                   'Купить'
                 ) : (

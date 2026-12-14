@@ -1,3 +1,5 @@
+import { loadTreasure } from './lib/treasure';
+import type { TreasureIslandId } from './lib/treasure';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -59,6 +61,42 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
   const cloud = useCloudProgress(user.id, cloudInitial);
   const { patch: persistCloud, record: recordCloud, reset: resetCloud } = cloud;
   const cloudEnabled = !!cloudInitial;
+
+  const [treasureIsland, setTreasureIsland] =
+    useState<TreasureIslandId | null>(null);
+
+  useEffect(() => {
+    if (!cloudEnabled) return;
+
+    let active = true;
+    let requestId = 0;
+
+    const refresh = async () => {
+      const current = ++requestId;
+
+      try {
+        const treasure = await loadTreasure(user.id);
+
+        if (active && current === requestId) {
+          setTreasureIsland(treasure.selectedIsland);
+        }
+      } catch {
+        // Keep the last confirmed appearance.
+      }
+    };
+
+    void refresh();
+
+    const updateTreasure = () => void refresh();
+
+    window.addEventListener('treasure-updated', updateTreasure);
+
+    return () => {
+      active = false;
+      window.removeEventListener('treasure-updated', updateTreasure);
+    };
+  }, [user.id, cloudEnabled]);
+
   const persistState = useCallback((next: PersistedState, previous: PersistedState) => {
     if (next.island !== previous.island) persistCloud({ island: next.island });
     if (next.settings.durationMinutes !== previous.settings.durationMinutes) {
@@ -475,6 +513,7 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
       <div className="relative min-h-dvh" data-motion={world.motion}>
         <div className={onTimerScreen ? 'world-host world-host--stage' : 'world-host world-host--backdrop'}>
           <World
+            treasureIsland={treasureIsland}
             biome={biome}
             progress={progress}
             time={timeOfDay}

@@ -10,6 +10,7 @@ export type TreasureChest = {
 
 export type TreasureState = {
   coins: number;
+  selectedIsland: TreasureIslandId | null;
   chests: TreasureChest[];
   purchased: TreasureIslandId[];
 };
@@ -40,6 +41,7 @@ export const TREASURE_ISLANDS = [
 
 export const EMPTY_TREASURE: TreasureState = {
   coins: 0,
+  selectedIsland: null,
   chests: [],
   purchased: [],
 };
@@ -54,7 +56,7 @@ export async function loadTreasure(
   const [wallet, chests, purchases] = await Promise.all([
     client
       .from('treasure_wallets')
-      .select('coins')
+      .select('coins,selected_island')
       .eq('user_id', userId)
       .maybeSingle(),
 
@@ -77,6 +79,7 @@ export async function loadTreasure(
 
   return {
     coins: wallet.data?.coins ?? 0,
+    selectedIsland: (wallet.data?.selected_island ?? null) as TreasureIslandId | null,
     chests: chests.data ?? [],
     purchased: (purchases.data ?? []).map(
       (item) => item.island_id as TreasureIslandId,
@@ -106,6 +109,22 @@ export async function buyIsland(
 
   const { data, error } = await supabase.rpc(
     'buy_treasure_island',
+    { p_island: islandId },
+  );
+
+  if (error) throw error;
+
+  return data === true;
+}
+
+
+export async function selectIsland(
+  islandId: TreasureIslandId | null,
+): Promise<boolean> {
+  if (!supabase) throw new Error('Supabase unavailable');
+
+  const { data, error } = await supabase.rpc(
+    'select_treasure_island',
     { p_island: islandId },
   );
 

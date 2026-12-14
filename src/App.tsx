@@ -18,6 +18,7 @@ import type { AppActions, AppState, DialogKind } from './AppStateContext';
 import { AboutScreen } from './screens/AboutScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
 import { TreasureScreen } from './screens/TreasureScreen';
+import { TeamScreen } from './screens/TeamScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { TimerScreen } from './screens/TimerScreen';
 import { islandPercent } from './lib/world';
@@ -549,6 +550,7 @@ export default function App({ user, onLogout, cloudInitial }: AppProps) {
             <Route path="/settings" element={<SettingsScreen />} />
             <Route path="/progress" element={<ProgressScreen />} />
             <Route path="/treasure" element={<TreasureScreen />} />
+            <Route path="/team" element={<TeamScreen />} />
             <Route path="/about" element={<AboutScreen />} />
             <Route path="/login" element={<Navigate to="/" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />

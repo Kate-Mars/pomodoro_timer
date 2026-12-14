@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 export function PageShell({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-3 pt-6 pb-[96px] sm:px-6 md:pb-12">
+    <div className="mx-auto w-full max-w-3xl px-3 pt-6 pb-[96px] sm:px-6 lg:pb-12">
       <header className="mb-6 px-1">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
         {lead && <p className="mt-1 text-sm text-muted-foreground">{lead}</p>}

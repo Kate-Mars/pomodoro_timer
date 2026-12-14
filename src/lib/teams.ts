@@ -293,3 +293,17 @@ export async function loadTeamChallenges():
   const data = await rpc('get_team_challenges');
   return data as TeamChallengesData | null;
 }
+
+export type PendingRoomReward = {
+  sessionId: string;
+  roomName: string;
+  durationMinutes: number;
+  xp: number;
+  endedAt: string;
+};
+
+export async function loadPendingRoomRewards():
+  Promise<PendingRoomReward[]> {
+  const data = await rpc('get_pending_room_rewards');
+  return data as PendingRoomReward[];
+}

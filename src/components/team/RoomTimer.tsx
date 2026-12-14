@@ -262,7 +262,7 @@ export function RoomTimer({ room, disabled }: Props) {
 
       {room.isOwner && !active && (
         <Button
-          disabled={blocked || !allReady || !!canClaim}
+          disabled={blocked || !allReady}
           onClick={() => void perform(async () => {
             setReward(null);
             await startRoomSession(room.id);

@@ -1,3 +1,5 @@
+import { PendingRewards } from '@/components/team/PendingRewards';
+import { TeamChallenges } from '@/components/team/TeamChallenges';
 import { GlobalLeaderboard } from '@/components/team/GlobalLeaderboard';
 import { TeamIsland } from '@/components/team/TeamIsland';
 import { StudyRooms } from '@/components/team/StudyRooms';
@@ -436,6 +438,10 @@ export function TeamScreen() {
       )}
 
       <TeamIsland key={team.id} xp={team.xp} />
+
+      <TeamChallenges key={`challenges-${team.id}`} />
+
+      <PendingRewards key={`rewards-${team.id}`} />
 
       <StudyRooms key={team.id} />
 

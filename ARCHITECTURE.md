@@ -158,3 +158,124 @@ flowchart LR
 5. `pomodoro_snapshot` возвращает `note` среди полей сессии; на экране «Прогресс» React экранирует вставленный текст. `dangerouslySetInnerHTML` не используется. Ошибка сети оставляет операцию в очереди до явного повтора; при F5 восстанавливаются только подтверждённые данные.
 
 **Операция развёртывания:** существующую миграцию менять и заново выполнять не нужно. Для уже работающего Supabase-проекта выполнить только `20261122230000_session_note.sql` до загрузки нового фронтенда. В автономном режиме SQL не требуется. Не изменяются `AuthGate`, OAuth, подтверждение email, таблица `pomodoro_state` и старые строки журнала.
+
+# Архитектурные изменения ИДЗ2
+
+## Общая архитектура
+
+React отвечает за пользовательский интерфейс, таймеры и визуализацию
+игрового мира. Supabase обеспечивает авторизацию, хранение данных
+в PostgreSQL и выполнение серверных RPC-функций.
+Vercel используется для публикации приложения по HTTPS.
+
+```mermaid
+flowchart LR
+    U["Пользователь"] --> V["React / Vercel"]
+    V --> A["Supabase Auth"]
+    V --> R["PostgreSQL RPC"]
+    R --> P["Личный прогресс"]
+    R --> E["Игровая экономика"]
+    R --> T["Команды и комнаты"]
+    R --> L["Рейтинги и достижения"]
+    G["GitHub Actions"] --> V
+```
+
+## Основные модули
+
+| Модуль | Ответственность |
+|---|---|
+| useTimer | Личный Pomodoro-таймер |
+| cloudProgress.ts | Облачный прогресс |
+| voxel.ts | Геометрия и проекция вокселей |
+| world.ts | Ландшафт и постройки |
+| treasurePalettes.ts | Материалы эксклюзивных островов |
+| treasure.ts | Игровая экономика |
+| teams.ts | API командного режима |
+| RoomTimer.tsx | Синхронизированный таймер |
+| teamIsland.ts | Развитие общего острова |
+| teamChallenges.ts | Цели и достижения |
+
+## Игровая экономика
+
+```mermaid
+flowchart TD
+    A["Завершение сессии"] --> B["pomodoro_sessions"]
+    B --> C["Триггер начисления награды"]
+    C --> D["treasure_chests"]
+    D --> E["Открытие сундука"]
+    E --> F["treasure_wallets"]
+    F --> G["Покупка острова"]
+    G --> H["treasure_purchases"]
+    H --> I["Выбор оформления"]
+```
+
+Начисление монет, открытие сундуков и покупка островов
+выполняются серверными функциями. Клиент не может
+напрямую изменять баланс кошелька.
+
+## Модель данных командного режима
+
+```mermaid
+erDiagram
+    STUDY_TEAMS ||--o{ STUDY_TEAM_MEMBERS : contains
+    STUDY_TEAMS ||--o{ STUDY_TEAM_XP : earns
+    STUDY_TEAMS ||--o{ STUDY_ROOMS : contains
+    STUDY_ROOMS ||--o{ STUDY_ROOM_MEMBERS : contains
+    STUDY_ROOMS o|--o{ STUDY_ROOM_SESSIONS : starts
+    STUDY_ROOM_SESSIONS ||--o{ STUDY_ROOM_SESSION_MEMBERS : includes
+    STUDY_TEAMS ||--o{ STUDY_TEAM_ACHIEVEMENTS : unlocks
+    STUDY_TEAMS ||--o{ STUDY_TEAM_WEEKLY_GOALS : completes
+```
+
+## Совместная учебная сессия
+
+```mermaid
+sequenceDiagram
+    actor Owner as Создатель комнаты
+    actor Member as Участник
+    participant DB as PostgreSQL
+
+    Owner->>DB: create_study_room
+    Member->>DB: join_study_room
+    Owner->>DB: set_study_room_ready
+    Member->>DB: set_study_room_ready
+    Owner->>DB: start_room_session
+    Owner->>DB: get_room_timer
+    Member->>DB: get_room_timer
+    DB-->>Owner: Время начала и окончания
+    DB-->>Member: Время начала и окончания
+    Note over Owner,Member: Совместная концентрация
+    Member->>DB: claim_room_xp
+    DB->>DB: Проверка участия и времени
+    DB->>DB: Начисление XP
+    DB->>DB: Обновление достижений
+    DB-->>Member: Результат начисления
+```
+
+## Общий остров команды
+
+Командный опыт хранится в study_team_xp.
+Клиент рассчитывает доступные этапы строительства.
+WorldScene отображает соответствующую стадию развития.
+
+Одинаковый командный XP приводит к одинаковому
+состоянию острова у всех участников.
+
+## Безопасность
+
+- Проверка auth.uid() в серверных функциях.
+- Row Level Security и ограничение доступа к таблицам.
+- Разграничение прав владельца и участников.
+- Защита от повторного начисления наград.
+- Ограничение пересекающихся интервалов командного XP.
+- Добровольная публикация командной статистики.
+- Отсутствие email участников в командном API.
+
+## Архитектурные ограничения
+
+- Синхронизация комнат выполняется через polling.
+- Один пользователь может состоять только в одной команде.
+- Личные временные отметки формируются на клиенте.
+- Полноценная античит-система не реализована.
+- SQL-миграции применяются отдельно от frontend-деплоя.
+
